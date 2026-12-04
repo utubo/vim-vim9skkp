@@ -113,7 +113,7 @@ export def GetAllCands(text: string, src_roman: string = ''): list<any>
   const [gokan, okuri, yomi] = ToJisyoKey(text)
   var cands = []
   if 0 < g:vim9skkp.recent_per_yomi
-    cands += GetRecent(yomi)
+    cands += GetRecent(yomi, false)
       ->filter((k, v): bool => k < g:vim9skkp.recent_per_yomi)
   endif
   cands += GetCandsFromJisyo(g:vim9skkp.jisyo_user, yomi)
@@ -374,12 +374,12 @@ export def AddRecent(_before: string, _after: string)
   SetSaveRecent()
 enddef
 
-def GetRecent(text: string): list<string>
+def GetRecent(text: string, startsWith: bool): list<string>
   if !text
     return []
   endif
   const j = ReadRecent()
-  const head = text->IconvTo(j.enc)
+  const head = text->IconvTo(j.enc) .. (startsWith ? '' : ' ')
   var cands = []
   # 変換履歴はソートしないので、上からコツコツ探索する
   for l in j.lines
@@ -431,7 +431,7 @@ export def GetHistory(text: string = ''): list<string>
 enddef
 
 export def GetRecentAndHistory(text: string): list<string>
-  return (GetHistory(text) + GetRecent(text))->Uniq()
+  return (GetHistory(text) + GetRecent(text, true))->Uniq()
 enddef
 # }}}
 
