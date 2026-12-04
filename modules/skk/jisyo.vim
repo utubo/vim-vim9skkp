@@ -112,9 +112,10 @@ export def GetAllCands(text: string, src_roman: string = ''): list<any>
   endif
   const [gokan, okuri, yomi] = ToJisyoKey(text)
   var cands = []
-  cands += GetCandsFromJisyo(g:vim9skkp.jisyo_recent, yomi)
-    ->filter((k, v): bool => k < g:vim9skkp.recent_per_yomi)
-    ->map((k, v): string => $'{v}{tag_recent}')
+  if 0 < g:vim9skkp.recent_per_yomi
+    cands += GetRecent(yomi)
+      ->filter((k, v): bool => k < g:vim9skkp.recent_per_yomi)
+  endif
   cands += GetCandsFromJisyo(g:vim9skkp.jisyo_user, yomi)
     ->map((k, v): string => $'{v}{tag_user}')
   for j in g:vim9skkp.jisyo
