@@ -237,8 +237,11 @@ def OnSetText()
   endif
   if S.index ==# -1 && M.midasi && g:vim9skkp.predict
     S.src = M.text
-    S.cands = J.GetRecentAndHistory(M.text)
-    S.PopupAsPredict()
+    var cands = J.GetRecentAndHistory(M.text)
+    if !!cands || !S.src
+      S.cands = cands
+      S.PopupAsPredict()
+    endif
   else
     S.Popup()
   endif
