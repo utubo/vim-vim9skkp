@@ -44,6 +44,29 @@ def StartsWith(str: string, expr: string): bool
   return str->strcharpart(0, expr->strchars()) ==# expr
 enddef
 
+def StartsWithAny(str: string, expr: list<string>): bool
+  for e in expr
+    if StartsWith(str, e)
+      return true
+    endif
+  endfor
+  return false
+enddef
+
+def GetPrefs(str: string): list<string>
+  var prefs = [str]
+  const hira = matchstr(str, '^[^a-z]\+')
+  const tail = matchstr(str, '[a-z]\+$')
+  if !!tail
+    for key in keys(C.roman_table)
+      if key->StartsWith(tail)
+        prefs += [$'{hira}{C.roman_table[key]}']
+      endif
+    endfor
+  endif
+  return prefs
+enddef
+
 # 順番を保ったままuniqする
 def Uniq(list: list<any>): list<any>
   var result = []
@@ -234,7 +257,7 @@ def ToFullPathAndEncode(path: string): list<string>
   return [expand(p), e]
 enddef
 
-export def ReadJisyo(path: string): dict<any>
+export def ReadJisyo(path: string, sort: bool = true): dict<any>
   # キャッシュ済み
   if jisyo->has_key(path)
     return jisyo[path]
@@ -244,7 +267,11 @@ export def ReadJisyo(path: string): dict<any>
   if filereadable(p)
     # iconvはWindowsですごく重いので、読み込み時には全体を変換しない
     # 検索時に検索対象の方の文字コードを辞書にあわせる
-    jisyo[path] = { lines: readfile(p)->sort(), enc: enc }
+    if sort
+      jisyo[path] = { lines: readfile(p)->sort(), enc: enc }
+    else
+      jisyo[path] = { lines: readfile(p), enc: enc }
+    endif
   else
     # NOTE:
     #   後から辞書ファイルを置かれた場合は
@@ -345,7 +372,7 @@ enddef
 def ReadRecent(): dict<any>
   if empty(recent)
     # 変換履歴は良く参照するので個別の変数に入れておく
-    recent = ReadJisyo(g:vim9skkp.jisyo_recent)
+    recent = ReadJisyo(g:vim9skkp.jisyo_recent, false)
   endif
   return recent
 enddef
@@ -379,11 +406,12 @@ def GetRecent(text: string, startsWith: bool): list<string>
     return []
   endif
   const j = ReadRecent()
-  const head = text->IconvTo(j.enc) .. (startsWith ? '' : ' ')
+  const prefs = GetPrefs(text)
+    ->map((_, v) => v->IconvTo(j.enc) .. (startsWith ? '' : ' '))
   var cands = []
   # 変換履歴はソートしないので、上からコツコツ探索する
   for l in j.lines
-    if l->StartsWith(head)
+    if l->StartsWithAny(prefs)
       const kv = l->IconvFrom(j.enc)->Split(' ')
       cands += kv[1]
         ->split('/')
@@ -421,8 +449,9 @@ enddef
 
 export def GetHistory(text: string = ''): list<string>
   if history->has_key(last_input)
+    const prefs = GetPrefs(text)
     return history[last_input]
-      ->filter((k, v) => !text || v->StartsWith(text))
+      ->filter((k, v) => !text || v->StartsWithAny(prefs))
       ->copy() # NOTE: ここでcopyをしとかないと候補が増殖する
       ->map((k, v) => $'{v}{tag_history}')
   else
