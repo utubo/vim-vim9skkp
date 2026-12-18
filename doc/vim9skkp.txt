@@ -419,7 +419,11 @@ Vim9skkpCand		変換候補
 Vim9skkpCandExtra	変換候補の補足
 Vim9skkpCandShortCut	変換候補のショートカットキー
 
-Note:  ポップアップを使っているのでハイライトのベースはPMenuになります
+Note:
+	ポップアップを使っているのでハイライトのベースはPMenuになります
+	Normalをベースにしたいときは以下の様にポップアップのオプションを
+	上書きしてください >
+		g:vim9skkp.main_popup_options.highlight = 'Normal'
 
 ------------------------------------------------------------------------------
 KEY-MAPPINGS					*vim9skkp-key-mappings*
