@@ -60,7 +60,7 @@ export def Initialize()
     roman_table: {},
     roman_abbrev: {},
     sticky_lock: false,
-    auto_commit_regex: '[ をヲ、。「」]',
+    auto_commit_regex: '[ をヲ、。・「」]',
     auto_suggest_regex: '*[っッ]\?[^a-zA-Zっッ]$',
     abbr_with_shift: false,
     getcurpos: vim9skkp#Nop,
