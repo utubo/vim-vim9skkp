@@ -143,12 +143,12 @@ def FilterImpl(key: string, rawkey: string, mapping: bool): bool
     return true
   elseif AutoAbbr(rawkey)
     return true
-  elseif !!text && ChangeCharType(rawkey)
-    doautocmd User vim9skkp-statuschanged
-    return true
   elseif InputAlphabet(key, mapping)
     return !mapping
   elseif InputVowel(key, rawkey)
+    return true
+  elseif !!text && ChangeCharType(rawkey)
+    doautocmd User vim9skkp-statuschanged
     return true
   elseif CommonFunctions(rawkey)
     return true

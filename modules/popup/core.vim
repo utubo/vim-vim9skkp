@@ -170,7 +170,7 @@ def SetupAutocmd()
       endif
     }
     au User vim9skkp-m-predict {
-      S.cands = !M.text ? J.GetHistory() : J.GetRecentAndHistory(M.text)
+      S.cands = !M.text ? J.GetHistory() : J.GetPredict(M.text)
       S.PopupAsPredict()
     }
 
@@ -237,7 +237,7 @@ def OnSetText()
   endif
   if S.index ==# -1 && M.midasi && g:vim9skkp.predict
     S.src = M.text
-    var cands = J.GetRecentAndHistory(M.text)
+    var cands = J.GetPredict(M.text)
     if !!cands || !S.src
       S.cands = cands
       S.PopupAsPredict()

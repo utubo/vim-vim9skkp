@@ -459,7 +459,7 @@ export def GetHistory(text: string = ''): list<string>
   endif
 enddef
 
-export def GetRecentAndHistory(text: string): list<string>
+export def GetPredict(text: string): list<string>
   return (GetHistory(text) + GetRecent(text, true))->Uniq()
 enddef
 # }}}
