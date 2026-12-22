@@ -460,6 +460,11 @@ export def GetHistory(text: string = ''): list<string>
 enddef
 
 export def GetPredict(text: string): list<string>
+  # アルファベット一文字で予測を表示してしまうとショートカットが優先され
+  # zで初まる全角記号などが入力できないことがある
+  if text =~# '^[a-z]$'
+    return []
+  endif
   return (GetHistory(text) + GetRecent(text, true))->Uniq()
 enddef
 # }}}
