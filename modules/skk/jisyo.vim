@@ -15,6 +15,7 @@ const tag_sahen = ';サ変'
 const tag_user = ';ユーザー辞書'
 const tag_fuzzy = ';曖昧'
 export const tag_kata = ';カタカナ'
+export const tag_hank = ';半角ｶﾀｶﾅ' # <C-q>でいいけど…
 export const tag_direct = ';直接入力'
 export const tag_upper = ';大文字'
 export const tag_lower = ';小文字'
@@ -152,6 +153,7 @@ export def GetAllCands(text: string, src_roman: string = ''): list<any>
   endif
   cands += [$'{gokan}{tag_muhen}']
   cands += [$'{U.Tr(text, C.hira_chars, C.kata_chars)}{tag_kata}']
+  cands += [$'{U.Tr(text, C.hira_chars, C.hankaku_chars)}{tag_hank}']
   if !!src_roman
     cands += [$'{src_roman->toupper()}{tag_upper}']
     cands += [$'{src_roman->tolower()}{tag_lower}']
