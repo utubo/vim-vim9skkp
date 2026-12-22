@@ -421,9 +421,15 @@ Vim9skkpCandShortCut	変換候補のショートカットキー
 
 Note:
 	ポップアップを使っているのでハイライトのベースはPMenuになります
-	Normalをベースにしたいときは以下の様にポップアップのオプションを
-	上書きしてください >
+	Normalをベースにしたいときは以下の様に変更したいポップアップの
+	highlightオプションを上書きしてください >
+		# 入力文字列
 		g:vim9skkp.main_popup_options.highlight = 'Normal'
+		# 変換候補
+		g:vim9skkp.cands_popup_options.highlight = 'Normal'
+		# モード表示
+		g:vim9skkp.mode_popup_options.highlight = 'Normal'
+<
 
 ------------------------------------------------------------------------------
 KEY-MAPPINGS					*vim9skkp-key-mappings*
